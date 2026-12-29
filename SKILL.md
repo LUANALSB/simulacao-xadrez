@@ -27,3 +27,11 @@ simula cada caminho até o fim antes de jogar, com prova, número e condição d
 - **Pré-mortem obrigatório:** imaginar que a jogada escolhida fracassou em 30 dias e escrever a causa mais provável antes de jogar.
 - **O que teria que ser verdade:** listar as 3 condições que precisam se cumprir pra jogada vencer; condição sem prova vira teste antes do lance grande.
 - **Calibragem:** toda simulação registrada com previsão datada; na conferência, marcar acerto/erro por lance e ajustar a confiança das próximas. Sem registro conferido, a skill não aprende — só encena.
+- **O que teria que ser verdade:** listar as 3 condições que precisam se cumprir pra jogada vencer; condição sem prova vira teste antes do lance grande.
+- **Calibragem:** toda simulação registrada com previsão datada; na conferência, marcar acerto/erro por lance e ajustar a confiança das próximas. Sem registro conferido, a skill não aprende — só encena.
+
+## Banco de previsões e placar (evolução 29/dez/2026)
+- Toda simulação registra em `previsoes.md`, na pasta da skill: data, decisão, jogada escolhida, previsão datada (métrica + prazo), chance declarada e se é fato/hipótese/chute.
+- Passo zero de toda simulação nova: conferir previsões vencidas contra o que aconteceu; marcar acerto/erro por lance e atualizar o placar (acertos/total e taxa por faixa de chance).
+- Placar manda na confiança: faixa que erra muito perde peso nas próximas; chute que acerta por sorte não vira base.
+- Previsão vencida sem conferência = simulação nova não roda. Sem placar conferido, a skill não aprende — só encena.

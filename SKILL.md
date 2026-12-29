@@ -1,37 +1,36 @@
 ---
 name: simulacao-xadrez
-description: Simula vários futuros de uma decisão como uma partida de xadrez — ramifica caminhos, roda cada um até o fim, pontua e escolhe a melhor jogada, inclusive sacrifício. Use quando o usuário pedir simulação de cenários, melhor estratégia, "e se" ou decisão com várias opções.
+license: CC-BY-NC-4.0 (uso comercial proibido)
+description: Simula vários futuros de uma decisão como um tabuleiro de xadrez — ramifica caminhos com o outro lado respondendo, pontua em faixas honestas e escolhe a melhor jogada. Use quando o usuário pedir simulação de cenários, melhor estratégia, "e se" ou decisão com várias opções.
 ---
 
 # Simulação Xadrez — se, então, senão
 
-simula cada caminho até o fim antes de jogar, com prova, número e condição de encerrar.
+Um protocolo só. Sem camadas v1/v2 brigando: regra nova substitui a velha, não empilha em cima.
+
+## Passo zero — proporcionalidade
+Antes de simular, classificar a decisão:
+- **Reversível e barata:** simulação curta (3 jogadas, 1 lance de resposta) ou nem simular — testar de verdade ensina mais.
+- **Cara ou irreversível:** simulação completa abaixo.
+Simular custa tempo e token; ritual maior que o risco é erro, não rigor.
 
 ## Protocolo
-1. **Tabuleiro:** estado atual em fatos — peças (recursos), posição (onde estamos), relógio (prazo), rei (o que não pode cair).
-2. **Jogadas candidatas:** 3–5 movimentos reais, incluindo um sacrifício (perder algo agora pra ganhar posição) e o não-mover (esperar).
-3. **Simulação de cada uma:** ramificar "se eu fizer X, o outro lado/mercado responde Y, então Z" por pelo menos 3 lances; pior caso, caso provável e melhor caso, com custo em tempo/dinheiro.
-4. **Pontuação:** chance de dar certo × ganho − custo − risco; declarar o que é fato, hipótese e chute.
-5. **Veredito Juiz:** a jogada escolhida, por quê as outras perdem, métrica e prazo pra saber se a simulação acertou, condição de encerrar/trocar de linha.
-6. **Registro:** guardar a simulação e conferir depois contra o que aconteceu de verdade; erro de simulação vira ajuste do modelo, não desculpa.
+1. **Tabuleiro em fatos:** peças (recursos), posição, relógio (prazo real da decisão), rei (o que não pode cair) e os objetivos secundários em conflito — decisão real quase nunca tem um objetivo só; declarar o trade-off.
+2. **Buraco antes do chute:** listar as variáveis desconhecidas. Se uma variável sozinha pode virar o veredito e dá pra perguntar/testar barato, perguntar/testar antes de simular. Simular com buraco preenchido de chute é proibido sem declarar.
+3. **Outro lado com objetivo:** o que ele quer, o que teme, o que o faz quebrar — com fonte ou marcado como hipótese. Sem isso ele é boneco, não jogador. Se não há adversário (mercado, acaso), dizer quem responde e como.
+4. **Jogadas candidatas:** 3–6 movimentos reais. Sacrifício e não-mover entram só quando fazem sentido no tabuleiro — não por ritual. Declarar a jogada favorita antes de pontuar e atacar ela primeiro.
+5. **Árvore com peso:** cada jogada ramifica nas respostas prováveis do outro lado (não um molde fixo de 3), cada ramo com peso em faixa larga e rótulo fato/hipótese/chute. Árvore sem peso é lista maior; contar futuros não é prova de nada. Podar ramo impossível declarando o corte. Parar de ramificar quando o lance seguinte não muda o ranking — declarar esse critério de parada.
+6. **Nota em faixa, decomposta:** rei protegido, custo, pior caso e reversibilidade separados, sempre em faixa (ex.: 70–85), nunca ponto exato sem base. Diferença menor que a largura da faixa é empate — dizer empate, não inventar vencedor. Probabilidade só com referência; sem base, faixa larga marcada "chute".
+7. **Sensibilidade e condição de virada:** qual variável inverte o ranking e qual sinal observável, no meio do jogo, manda trocar a linha. Sem sinal observável, a condição é enfeite.
+8. **Pré-mortem no relógio da decisão:** imaginar a jogada escolhida fracassando no prazo dela (segundos, dias ou meses — o prazo real, nunca um número fixo) e escrever a causa mais provável antes de jogar. Listar as 3 condições que teriam que ser verdade pra ela vencer.
+9. **Veredito:** jogada escolhida, por que as outras perdem ou empatam, métrica e prazo pra saber se a simulação acertou, condição de encerrar/trocar a linha.
 
-## Regras
-- Simulação sem número é teatro: custo, prazo e chance sempre que existirem; sem dado, declarar "sem prova".
-- Nunca simular só o caminho favorito: o adversário joga também.
-- Sacrifício só com ganho de posição nomeado.
-- Curto na entrega: tabuleiro, jogadas, veredito. Detalhe só se ele pedir.
+## Registro e placar
+- Toda simulação de decisão real registra em `previsoes.md`: data, decisão, jogada escolhida, previsão datada (métrica + prazo), faixa declarada e rótulo fato/hipótese/chute. Simulação hipotética/de teste não entra no placar.
+- Conferir previsões vencidas no passo zero da próxima simulação real e atualizar o placar (acertos/total e taxa por faixa). Previsão vencida sem conferência vira dívida declarada na entrega — não trava a simulação, porque regra que trava tudo é regra que será ignorada.
+- Placar manda na confiança: faixa que erra muito alarga nas próximas; chute que acerta por sorte não vira base. Enquanto o placar estiver 0/0, nenhuma "evolução" da skill pode ser declarada como melhora provada — só como hipótese.
 
-## Correções do Diabo (28/dez/2026)
-- **Anti-confirmação:** antes de simular, declarar qual jogada eu prefiro; depois atacar ela primeiro, com o melhor argumento contra. Simulação que confirma o favorito sem sangrar é suspeita.
-- **Chance com base, não chute:** probabilidade só com referência (caso parecido, número de mercado, histórico nosso); sem base, usar faixa larga e marcar "chute".
-- **Pré-mortem obrigatório:** imaginar que a jogada escolhida fracassou em 30 dias e escrever a causa mais provável antes de jogar.
-- **O que teria que ser verdade:** listar as 3 condições que precisam se cumprir pra jogada vencer; condição sem prova vira teste antes do lance grande.
-- **Calibragem:** toda simulação registrada com previsão datada; na conferência, marcar acerto/erro por lance e ajustar a confiança das próximas. Sem registro conferido, a skill não aprende — só encena.
-- **O que teria que ser verdade:** listar as 3 condições que precisam se cumprir pra jogada vencer; condição sem prova vira teste antes do lance grande.
-- **Calibragem:** toda simulação registrada com previsão datada; na conferência, marcar acerto/erro por lance e ajustar a confiança das próximas. Sem registro conferido, a skill não aprende — só encena.
-
-## Banco de previsões e placar (evolução 29/dez/2026)
-- Toda simulação registra em `previsoes.md`, na pasta da skill: data, decisão, jogada escolhida, previsão datada (métrica + prazo), chance declarada e se é fato/hipótese/chute.
-- Passo zero de toda simulação nova: conferir previsões vencidas contra o que aconteceu; marcar acerto/erro por lance e atualizar o placar (acertos/total e taxa por faixa de chance).
-- Placar manda na confiança: faixa que erra muito perde peso nas próximas; chute que acerta por sorte não vira base.
-- Previsão vencida sem conferência = simulação nova não roda. Sem placar conferido, a skill não aprende — só encena.
+## Entrega
+- Curta por padrão: tabuleiro, ranking em faixas, veredito, condição de virada. Árvore completa só se ele pedir ou se a decisão for irreversível.
+- Se ele pedir pra ver rodando: card interativo com as variáveis que ele pode ligar/desligar e o ranking virando — mostrando as faixas, não nota exata.
+- Nunca inventar venda, depoimento, estatística ou base que não existe. Sem prova, escrever "sem prova".
